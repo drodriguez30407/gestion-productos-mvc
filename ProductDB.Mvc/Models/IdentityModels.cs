@@ -20,8 +20,13 @@ namespace ProductDB.Mvc.Models
 
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
+        static ApplicationDbContext()
+        {
+            System.Data.Entity.Database.SetInitializer<ApplicationDbContext>(null);
+        }
+
         public ApplicationDbContext()
-            : base("DefaultConnection", throwIfV1Schema: false)
+            : base("name=Security", throwIfV1Schema: false)
         {
         }
 
