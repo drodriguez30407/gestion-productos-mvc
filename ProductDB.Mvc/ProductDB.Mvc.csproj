@@ -282,6 +282,16 @@
     <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProductDB.Business\ProductDB.Business.csproj">
+      <Project>{039eb4eb-f264-49a9-a361-d7570177011a}</Project>
+      <Name>ProductDB.Business</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ProductDB.DTOs\ProductDB.DTOs.csproj">
+      <Project>{eee1e425-c71c-4817-bb69-220e9ee729b5}</Project>
+      <Name>ProductDB.DTOs</Name>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>

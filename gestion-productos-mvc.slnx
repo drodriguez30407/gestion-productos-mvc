@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="ProductDB.Business/ProductDB.Business.csproj" Id="039eb4eb-f264-49a9-a361-d7570177011a" />
+  <Project Path="ProductDB.DTOs/ProductDB.DTOs.csproj" Id="eee1e425-c71c-4817-bb69-220e9ee729b5" />
   <Project Path="ProductDB.Mvc/ProductDB.Mvc.csproj" Id="16a02798-5c61-4690-b81a-c1ee52914443" />
+  <Project Path="ProductDB.Repository/ProductDB.Repository.csproj" Id="08e7e801-ca4f-4e2b-a8ed-50329191b1ae" />
 </Solution>
