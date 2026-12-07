@@ -1,6 +1,8 @@
 <Solution>
   <Project Path="ProductDB.Business/ProductDB.Business.csproj" Id="039eb4eb-f264-49a9-a361-d7570177011a" />
+  <Project Path="ProductDB.DataAcces/ProductDB.DataAcces.csproj" Id="54050542-f57b-48bc-ba2e-9045211d4f65" />
   <Project Path="ProductDB.DTOs/ProductDB.DTOs.csproj" Id="eee1e425-c71c-4817-bb69-220e9ee729b5" />
+  <Project Path="ProductDB.Models/ProductDB.Models.csproj" Id="215b4b05-a91c-4652-94ce-fb46c22a0a34" />
   <Project Path="ProductDB.Mvc/ProductDB.Mvc.csproj" Id="16a02798-5c61-4690-b81a-c1ee52914443" />
-  <Project Path="ProductDB.Repository/ProductDB.Repository.csproj" Id="08e7e801-ca4f-4e2b-a8ed-50329191b1ae" />
+  <Project Path="ProductDB.Repository/ProductDB.Repositories.csproj" Id="08e7e801-ca4f-4e2b-a8ed-50329191b1ae" />
 </Solution>

@@ -4,11 +4,11 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{08E7E801-CA4F-4E2B-A8ED-50329191B1AE}</ProjectGuid>
+    <ProjectGuid>{215B4B05-A91C-4652-94CE-FB46C22A0A34}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>ProductDB.Repository</RootNamespace>
-    <AssemblyName>ProductDB.Repository</AssemblyName>
+    <RootNamespace>ProductDB.Models</RootNamespace>
+    <AssemblyName>ProductDB.Models</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -41,14 +41,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Class1.cs" />
+    <Compile Include="Entity.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\ProductDB.DTOs\ProductDB.DTOs.csproj">
-      <Project>{eee1e425-c71c-4817-bb69-220e9ee729b5}</Project>
-      <Name>ProductDB.DTOs</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

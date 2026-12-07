@@ -41,17 +41,31 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Class1.cs" />
+    <Compile Include="CategoriesManager.cs" />
+    <Compile Include="NotificationsManager.cs" />
+    <Compile Include="ComponentsManager.cs" />
+    <Compile Include="InventoryManager.cs" />
+    <Compile Include="ProductsManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RolesManager.cs" />
+    <Compile Include="SupplierManager.cs" />
+    <Compile Include="TaskManager.cs" />
+    <Compile Include="UserActionManager.cs" />
+    <Compile Include="UserManager.cs" />
+    <Compile Include="UserRoleManager.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ProductDB.DataAcces\ProductDB.DataAcces.csproj">
+      <Project>{54050542-f57b-48bc-ba2e-9045211d4f65}</Project>
+      <Name>ProductDB.DataAcces</Name>
+    </ProjectReference>
     <ProjectReference Include="..\ProductDB.DTOs\ProductDB.DTOs.csproj">
       <Project>{eee1e425-c71c-4817-bb69-220e9ee729b5}</Project>
       <Name>ProductDB.DTOs</Name>
     </ProjectReference>
-    <ProjectReference Include="..\ProductDB.Repository\ProductDB.Repository.csproj">
+    <ProjectReference Include="..\ProductDB.Repository\ProductDB.Repositories.csproj">
       <Project>{08e7e801-ca4f-4e2b-a8ed-50329191b1ae}</Project>
-      <Name>ProductDB.Repository</Name>
+      <Name>ProductDB.Repositories</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
