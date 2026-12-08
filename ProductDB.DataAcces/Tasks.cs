@@ -22,5 +22,24 @@ namespace ProductDB.DataAcces
         public Nullable<System.DateTime> CreatedAt { get; set; }
         public Nullable<System.DateTime> LastModified { get; set; }
         public string ModifiedBy { get; set; }
+        public string ProductName { get; set; }
+        public string ProductDescription { get; set; }
+        public Nullable<decimal> Rating { get; set; }
+        public Nullable<decimal> UnitPrice { get; set; }
+        public Nullable<int> UnitsInStock { get; set; }
+        public string CategoryName { get; set; }
+        public string CategoryDescription { get; set; }
+        public string SupplierName { get; set; }
+        public string SupplierContactName { get; set; }
+        public string SupplierContactTitle { get; set; }
+        public string SupplierPhone { get; set; }
+        public string SupplierAddress { get; set; }
+        public string SupplierCity { get; set; }
+        public string SupplierCountry { get; set; }
+        public Nullable<int> CreatedByUserId { get; set; }
+        public string CreatedByName { get; set; }
+        public Nullable<System.DateTime> ProcessedAt { get; set; }
+        public string ErrorMessage { get; set; }
+        public Nullable<int> ResultProductId { get; set; }
     }
 }

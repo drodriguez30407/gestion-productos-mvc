@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="ProductDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="ProductDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="__MigrationHistory">
           <Key>
             <PropertyRef Name="MigrationId" />
@@ -155,6 +155,25 @@
           <Property Name="CreatedAt" Type="datetime" />
           <Property Name="LastModified" Type="datetime" />
           <Property Name="ModifiedBy" Type="nvarchar" MaxLength="255" />
+          <Property Name="ProductName" Type="nvarchar" MaxLength="255" />
+          <Property Name="ProductDescription" Type="nvarchar" MaxLength="1000" />
+          <Property Name="Rating" Type="decimal" Precision="3" Scale="2" />
+          <Property Name="UnitPrice" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="UnitsInStock" Type="int" />
+          <Property Name="CategoryName" Type="nvarchar" MaxLength="255" />
+          <Property Name="CategoryDescription" Type="nvarchar" MaxLength="1000" />
+          <Property Name="SupplierName" Type="nvarchar" MaxLength="255" />
+          <Property Name="SupplierContactName" Type="nvarchar" MaxLength="255" />
+          <Property Name="SupplierContactTitle" Type="nvarchar" MaxLength="255" />
+          <Property Name="SupplierPhone" Type="nvarchar" MaxLength="255" />
+          <Property Name="SupplierAddress" Type="nvarchar" MaxLength="1000" />
+          <Property Name="SupplierCity" Type="nvarchar" MaxLength="255" />
+          <Property Name="SupplierCountry" Type="nvarchar" MaxLength="255" />
+          <Property Name="CreatedByUserId" Type="int" />
+          <Property Name="CreatedByName" Type="nvarchar" MaxLength="255" />
+          <Property Name="ProcessedAt" Type="datetime" />
+          <Property Name="ErrorMessage" Type="nvarchar" MaxLength="1000" />
+          <Property Name="ResultProductId" Type="int" />
         </EntityType>
         <EntityType Name="UserActions">
           <Key>
@@ -326,8 +345,7 @@
             <End Role="AspNetUserRoles" EntitySet="AspNetUserRoles" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="ProductDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -485,6 +503,25 @@
           <Property Name="CreatedAt" Type="DateTime" Precision="3" />
           <Property Name="LastModified" Type="DateTime" Precision="3" />
           <Property Name="ModifiedBy" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ProductName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ProductDescription" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="Rating" Type="Decimal" Precision="3" Scale="2" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="UnitsInStock" Type="Int32" />
+          <Property Name="CategoryName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="CategoryDescription" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierContactName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierContactTitle" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierPhone" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierAddress" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierCity" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SupplierCountry" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedByUserId" Type="Int32" />
+          <Property Name="CreatedByName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ProcessedAt" Type="DateTime" Precision="3" />
+          <Property Name="ErrorMessage" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="ResultProductId" Type="Int32" />
         </EntityType>
         <EntityType Name="UserActions">
           <Key>
@@ -775,6 +812,25 @@
           <EntitySetMapping Name="Tasks">
             <EntityTypeMapping TypeName="ProductDBModel.Tasks">
               <MappingFragment StoreEntitySet="Tasks">
+                <ScalarProperty Name="ResultProductId" ColumnName="ResultProductId" />
+                <ScalarProperty Name="ErrorMessage" ColumnName="ErrorMessage" />
+                <ScalarProperty Name="ProcessedAt" ColumnName="ProcessedAt" />
+                <ScalarProperty Name="CreatedByName" ColumnName="CreatedByName" />
+                <ScalarProperty Name="CreatedByUserId" ColumnName="CreatedByUserId" />
+                <ScalarProperty Name="SupplierCountry" ColumnName="SupplierCountry" />
+                <ScalarProperty Name="SupplierCity" ColumnName="SupplierCity" />
+                <ScalarProperty Name="SupplierAddress" ColumnName="SupplierAddress" />
+                <ScalarProperty Name="SupplierPhone" ColumnName="SupplierPhone" />
+                <ScalarProperty Name="SupplierContactTitle" ColumnName="SupplierContactTitle" />
+                <ScalarProperty Name="SupplierContactName" ColumnName="SupplierContactName" />
+                <ScalarProperty Name="SupplierName" ColumnName="SupplierName" />
+                <ScalarProperty Name="CategoryDescription" ColumnName="CategoryDescription" />
+                <ScalarProperty Name="CategoryName" ColumnName="CategoryName" />
+                <ScalarProperty Name="UnitsInStock" ColumnName="UnitsInStock" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="Rating" ColumnName="Rating" />
+                <ScalarProperty Name="ProductDescription" ColumnName="ProductDescription" />
+                <ScalarProperty Name="ProductName" ColumnName="ProductName" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Description" ColumnName="Description" />
