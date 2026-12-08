@@ -74,9 +74,13 @@ namespace ProductDB.Repository
         /// <summary>
         /// Initializes a new instance of the RepositoryBase class.
         /// </summary>
-        public RepositoryBase()
+        public RepositoryBase() : this(new ProductDBEntities())
         {
-            _context = new ProductDBEntities();
+        }
+
+        protected RepositoryBase(ProductDBEntities context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
             _set = _context.Set<T>();
         }
 
