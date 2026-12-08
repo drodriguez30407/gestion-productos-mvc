@@ -58,6 +58,8 @@
     <Compile Include="NotificationsManager.cs" />
     <Compile Include="ComponentsManager.cs" />
     <Compile Include="InventoryManager.cs" />
+    <Compile Include="ProductFactory.cs" />
+    <Compile Include="ProductFactoryException.cs" />
     <Compile Include="ProductsManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RolesManager.cs" />

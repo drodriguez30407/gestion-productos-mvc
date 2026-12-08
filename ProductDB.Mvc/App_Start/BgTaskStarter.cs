@@ -3,7 +3,7 @@ using System.Web.Hosting;
 
 namespace ProductDB.Mvc
 {
-   
+  
     public class BackgroundTaskStarter : IRegisteredObject
     {
         private static BackgroundTaskStarter _instance;
@@ -13,8 +13,7 @@ namespace ProductDB.Mvc
 
         private BackgroundTaskStarter()
         {
-          
-            _processor = new BackgroundTaskProcessor(() => new PendingProductFactory(), 10);
+            _processor = new BackgroundTaskProcessor(() => new ProductFactory(), 10);
         }
 
         public static void Start()

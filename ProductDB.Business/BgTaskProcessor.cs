@@ -28,7 +28,7 @@ namespace ProductDB.Business
         public void Start()
         {
             RecoverInterruptedTasks();
-          
+            
             _timer = new System.Threading.Timer(OnTick, null, 0, System.Threading.Timeout.Infinite);
         }
 
@@ -43,7 +43,6 @@ namespace ProductDB.Business
 
         private void OnTick(object state)
         {
-           
             if (System.Threading.Interlocked.CompareExchange(ref _isRunning, 1, 0) != 0)
             {
                 return;
@@ -81,19 +80,19 @@ namespace ProductDB.Business
             }
         }
 
-        
+       
         private int? ClaimNextTask()
         {
             const string sql = @"
-            ;WITH NextTask AS (
-                SELECT TOP (1) Id, Status, LastModified
-                FROM dbo.Tasks WITH (UPDLOCK, READPAST, ROWLOCK)
-                WHERE Status = 'new'
-                ORDER BY CreatedAt ASC, Id ASC
-            )
-            UPDATE NextTask
-            SET Status = 'in progress', LastModified = GETDATE()
-            OUTPUT inserted.Id;";
+;WITH NextTask AS (
+    SELECT TOP (1) Id, Status, LastModified
+    FROM dbo.Tasks WITH (UPDLOCK, READPAST, ROWLOCK)
+    WHERE Status = 'new'
+    ORDER BY CreatedAt ASC, Id ASC
+)
+UPDATE NextTask
+SET Status = 'in progress', LastModified = GETDATE()
+OUTPUT inserted.Id;";
 
             using (var ctx = new ProductDBEntities())
             {
@@ -117,7 +116,6 @@ namespace ProductDB.Business
                     request = ToRequest(task);
                 }
 
-              
                 var result = _factoryProvider().CreateProduct(request, "BackgroundTask #" + taskId);
                 MarkCompleted(taskId, result);
             }
@@ -145,7 +143,7 @@ namespace ProductDB.Business
             }
         }
 
-       
+      
         private void MarkError(int taskId, Exception ex)
         {
             try
@@ -198,7 +196,7 @@ namespace ProductDB.Business
 
                 foreach (int id in ids)
                 {
-                    MarkError(id, new InvalidOperationException("La aplicacion se detuvo mientras la tarea se estaba ejecutando"));
+                    MarkError(id, new InvalidOperationException("La aplicación se detuvo mientras la tarea se estaba ejecutando."));
                 }
             }
             catch (Exception ex)
@@ -230,6 +228,12 @@ namespace ProductDB.Business
 
         private static string GetDeepestMessage(Exception ex)
         {
+            
+            if (ex is ProductFactoryException)
+            {
+                return ex.Message;
+            }
+
             while (ex.InnerException != null)
             {
                 ex = ex.InnerException;
