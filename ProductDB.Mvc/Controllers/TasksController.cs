@@ -39,7 +39,7 @@ namespace ProductDB.Mvc.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(ProductDB.DataAcces.Task task)
+        public ActionResult Create(ProductDB.DataAcces.Tasks task)
         {
             if (ModelState.IsValid)
             {
@@ -69,7 +69,7 @@ namespace ProductDB.Mvc.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(ProductDB.DataAcces.Task task)
+        public ActionResult Edit(ProductDB.DataAcces.Tasks task)
         {
             if (ModelState.IsValid)
             {
