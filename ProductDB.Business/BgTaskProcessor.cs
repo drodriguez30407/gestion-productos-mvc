@@ -3,6 +3,11 @@ using ProductDB.Models;
 using System;
 using System.Linq;
 using TaskEntity = ProductDB.DataAcces.Tasks;
+using System.IO;
+using System.Runtime.Serialization.Json;
+using System.Text;
+using ProductDB.Repositories;
+
 
 namespace ProductDB.Business
 {
@@ -27,9 +32,15 @@ namespace ProductDB.Business
 
         public void Start()
         {
-            RecoverInterruptedTasks();
-            
-            _timer = new System.Threading.Timer(OnTick, null, 0, System.Threading.Timeout.Infinite);
+            _stopped = false;
+
+            _timer = new System.Threading.Timer(
+                OnTick,
+                null,
+                System.Threading.Timeout.Infinite,
+                System.Threading.Timeout.Infinite);
+
+            _timer.Change(0, System.Threading.Timeout.Infinite);
         }
 
         public void Stop()
@@ -69,18 +80,19 @@ namespace ProductDB.Business
 
         private void ProcessPendingTasks()
         {
+            var repository = new TaskRepository();
+
             while (!_stopped)
             {
-                int? taskId = ClaimNextTask();
-                if (taskId == null)
-                {
+                var task = repository.TryClaimNextProductTask();
+
+                if (task == null)
                     break;
-                }
-                ExecuteTask(taskId.Value);
+
+                ExecuteTask(repository, task);
             }
         }
 
-       
         private int? ClaimNextTask()
         {
             const string sql = @"
@@ -101,27 +113,78 @@ OUTPUT inserted.Id;";
             }
         }
 
-        private void ExecuteTask(int taskId)
+        private static ProductDB.DTOs.ProductCreationRequestDto ReadRequest(string payloadJson)
+        {
+            if (string.IsNullOrWhiteSpace(payloadJson))
+                throw new InvalidOperationException("La tarea no contiene datos del producto.");
+
+            var serializer = new DataContractJsonSerializer(
+                typeof(ProductDB.DTOs.ProductCreationRequestDto));
+
+            using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(payloadJson)))
+            {
+                var request = serializer.ReadObject(stream)
+                    as ProductDB.DTOs.ProductCreationRequestDto;
+
+                if (request == null)
+                    throw new InvalidOperationException("Los datos de la tarea no son válidos.");
+
+                return request;
+            }
+        }
+
+        private static ProductDB.Models.ProductCreationRequestDto ToFactoryRequest(
+    ProductDB.DTOs.ProductCreationRequestDto request)
+        {
+            var category = request.NewCategory;
+            var supplier = request.NewSupplier;
+
+            return new ProductDB.Models.ProductCreationRequestDto
+            {
+                ProductName = request.ProductName,
+                ProductDescription = request.Description,
+                Rating = request.Rating,
+                UnitPrice = request.UnitPrice,
+                UnitsInStock = request.UnitsInStock,
+                CategoryName = category?.CategoryName,
+                CategoryDescription = category?.Description,
+                SupplierName = supplier?.SupplierName,
+                SupplierContactName = supplier?.ContactName,
+                SupplierContactTitle = supplier?.ContactTitle,
+                SupplierPhone = supplier?.Phone,
+                SupplierAddress = supplier?.Address,
+                SupplierCity = supplier?.City,
+                SupplierCountry = supplier?.Country
+            };
+        }
+
+
+        private void ExecuteTask(
+        TaskRepository repository,
+        ProductDB.DTOs.ProductTaskDto task)
         {
             try
             {
-                ProductCreationRequestDto request;
-                using (var ctx = new ProductDBEntities())
-                {
-                    var task = ctx.Set<TaskEntity>().Find(taskId);
-                    if (task == null)
-                    {
-                        return;
-                    }
-                    request = ToRequest(task);
-                }
+                var savedRequest = ReadRequest(task.PayloadJson);
+                var factoryRequest = ToFactoryRequest(savedRequest);
 
-                var result = _factoryProvider().CreateProduct(request, "BackgroundTask #" + taskId);
-                MarkCompleted(taskId, result);
+                _factoryProvider().CreateProduct(
+                    factoryRequest,
+                    "BackgroundTask #" + task.Id,
+                    ctx =>
+                    {
+                        var transactionRepository = new TaskRepository(ctx);
+
+                        if (!transactionRepository.CompleteProductTask(task.Id))
+                        {
+                            throw new InvalidOperationException(
+                                "No se pudo completar la tarea #" + task.Id);
+                        }
+                    });
             }
             catch (Exception ex)
             {
-                MarkError(taskId, ex);
+                repository.FailProductTask(task.Id, GetDeepestMessage(ex));
             }
         }
 

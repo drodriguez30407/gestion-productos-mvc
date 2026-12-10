@@ -10,7 +10,16 @@ namespace ProductDB.Business
     {
         private const string DefaultActor = "BackgroundTask";
 
-        public ProductCreationResultDto CreateProduct(ProductCreationRequestDto request, string executedBy)
+        public ProductCreationResultDto CreateProduct(
+        ProductCreationRequestDto request, string executedBy)
+        {
+            return CreateProduct(request, executedBy, null);
+        }
+
+        public ProductCreationResultDto CreateProduct(
+            ProductCreationRequestDto request,
+            string executedBy,
+            Action<ProductDBEntities> beforeCommit)
         {
             Validate(request);
             string actor = string.IsNullOrWhiteSpace(executedBy) ? DefaultActor : executedBy.Trim();
@@ -61,6 +70,7 @@ namespace ProductDB.Business
                     product.InventoryID = inventory.InventoryID;
                     ctx.SaveChanges();
 
+                    beforeCommit?.Invoke(ctx);
                     tx.Commit();
 
                     return new ProductCreationResultDto
