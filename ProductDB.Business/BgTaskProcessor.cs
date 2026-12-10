@@ -80,16 +80,50 @@ namespace ProductDB.Business
 
         private void ProcessPendingTasks()
         {
-            var repository = new TaskRepository();
-
-            while (!_stopped)
+            using (var context = new ProductDBEntities())
             {
-                var task = repository.TryClaimNextProductTask();
+                context.Database.Connection.Open();
 
-                if (task == null)
-                    break;
+                const string acquireLock = @"
+            DECLARE @Result int;
+            EXEC @Result = sys.sp_getapplock
+                @Resource = N'ProductDB.ProductCreationQueue',
+                @LockMode = N'Exclusive',
+                @LockOwner = N'Session',
+                @LockTimeout = 0;
+            SELECT @Result;";
 
-                ExecuteTask(repository, task);
+                var lockResult = context.Database.SqlQuery<int>(acquireLock).Single();
+
+                if (lockResult == -1)
+                    return;
+
+                if (lockResult < 0)
+                    throw new InvalidOperationException(
+                        "No se pudo obtener el bloqueo de la cola: " + lockResult);
+
+                try
+                {
+                    var repository = new TaskRepository(context);
+
+                    while (!_stopped)
+                    {
+                        var task = repository.TryClaimNextProductTask();
+
+                        if (task == null)
+                            break;
+
+                        ExecuteTask(repository, task);
+                    }
+                }
+                finally
+                {
+                    context.Database.ExecuteSqlCommand(
+                        System.Data.Entity.TransactionalBehavior.DoNotEnsureTransaction,
+                        @"EXEC sys.sp_releaseapplock
+                    @Resource = N'ProductDB.ProductCreationQueue',
+                    @LockOwner = N'Session';");
+                }
             }
         }
 
