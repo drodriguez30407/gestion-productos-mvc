@@ -1,0 +1,279 @@
+﻿@model ProductDB.Models.BackgroundTaskIndexDto
+
+@{
+    ViewBag.Title = "Background Tasks";
+    Func<string, string> badgeClass = s =>
+        s == "completed" ? "bg-success" :
+        s == "error" ? "bg-danger" :
+        s == "in progress" ? "bg-warning text-dark" : "bg-secondary";
+}
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Background Tasks</h1>
+            <p class="text-muted mb-0">Creación automática de productos. Total de tareas: <span id="taskCount">@Model.Tasks.Count</span></p>
+        </div>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["Mensaje"]</div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+    }
+
+    @if (ViewBag.LoadError != null)
+    {
+        <div class="alert alert-danger" role="alert">@ViewBag.LoadError</div>
+    }
+
+    <div id="pollError" class="alert alert-warning d-none" role="alert">
+        No se pudo actualizar la lista de tareas. Se volverá a intentar automáticamente.
+    </div>
+
+    @if (Model.CanCreate)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">Nueva tarea de creación de producto</div>
+            @using (Html.BeginForm("Create", "BackgroundTasks", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <h6 class="text-uppercase text-muted small mt-2">Tarea</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.Name, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.Name, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.Name, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.Description, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.Description, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.Description, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <h6 class="text-uppercase text-muted small mt-2">Producto e inventario</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.ProductName, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.ProductName, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.ProductName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.ProductDescription, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.ProductDescription, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.ProductDescription, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.Rating, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.Rating, new { type = "number", step = "0.01", min = "0", max = "5", @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.Rating, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.UnitPrice, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.UnitPrice, new { type = "number", step = "0.01", min = "0", @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.UnitPrice, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.UnitsInStock, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.UnitsInStock, new { type = "number", step = "1", min = "0", @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.UnitsInStock, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <h6 class="text-uppercase text-muted small mt-2">Categoría</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.CategoryName, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.CategoryName, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.CategoryName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.CategoryDescription, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.CategoryDescription, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.CategoryDescription, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <h6 class="text-uppercase text-muted small mt-2">Proveedor</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.SupplierName, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierName, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.SupplierContactName, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierContactName, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierContactName, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.SupplierContactTitle, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierContactTitle, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierContactTitle, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(m => m.Form.SupplierPhone, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierPhone, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierPhone, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-8">
+                            @Html.LabelFor(m => m.Form.SupplierAddress, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierAddress, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierAddress, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.SupplierCity, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierCity, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierCity, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-6">
+                            @Html.LabelFor(m => m.Form.SupplierCountry, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Form.SupplierCountry, new { @class = "form-control form-control-sm" })
+                            @Html.ValidationMessageFor(m => m.Form.SupplierCountry, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <button type="submit" class="btn btn-primary btn-sm">Crear tarea</button>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            Puede consultar las tareas y sus estados. Solo los usuarios con rol Administrator o Manager pueden crear tareas.
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Tarea</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Creada por</th>
+                    <th scope="col">Creada</th>
+                    <th scope="col">Procesada</th>
+                    <th scope="col">Resultado</th>
+                </tr>
+            </thead>
+            <tbody id="tasksBody">
+                @if (!Model.Tasks.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted">No hay tareas registradas.</td></tr>
+                }
+                @foreach (var task in Model.Tasks)
+                {
+                    <tr>
+                        <td>@task.Id</td>
+                        <td>@task.Name</td>
+                        <td>@task.ProductName</td>
+                        <td><span class="badge @badgeClass(task.Status)">@task.Status</span></td>
+                        <td>@task.CreatedByName</td>
+                        <td>@(task.CreatedAt.HasValue ? task.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") : "")</td>
+                        <td>@(task.ProcessedAt.HasValue ? task.ProcessedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") : "")</td>
+                        <td>
+                            @if (task.ResultProductId.HasValue)
+                            {
+                                <span>Producto #@task.ResultProductId</span>
+                            }
+                            else if (!string.IsNullOrEmpty(task.ErrorMessage))
+                            {
+                                <span class="text-danger small">@task.ErrorMessage</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    (function () {
+        var url = '@Url.Action("List", "BackgroundTasks")';
+        var body = document.getElementById('tasksBody');
+        var count = document.getElementById('taskCount');
+        var pollError = document.getElementById('pollError');
+        var badgeClasses = {
+            'completed': 'bg-success',
+            'error': 'bg-danger',
+            'in progress': 'bg-warning text-dark',
+            'new': 'bg-secondary'
+        };
+
+        function cell(tr, text) {
+            var td = document.createElement('td');
+            td.textContent = text == null ? '' : text;
+            tr.appendChild(td);
+            return td;
+        }
+
+        function render(tasks) {
+            body.innerHTML = '';
+            count.textContent = tasks.length;
+
+            if (tasks.length === 0) {
+                var empty = document.createElement('tr');
+                var td = cell(empty, 'No hay tareas registradas.');
+                td.colSpan = 8;
+                td.className = 'text-center text-muted';
+                body.appendChild(empty);
+                return;
+            }
+
+            tasks.forEach(function (t) {
+                var tr = document.createElement('tr');
+                cell(tr, t.id);
+                cell(tr, t.name);
+                cell(tr, t.productName);
+
+                var statusTd = document.createElement('td');
+                var badge = document.createElement('span');
+                badge.className = 'badge ' + (badgeClasses[t.status] || 'bg-secondary');
+                badge.textContent = t.status;
+                statusTd.appendChild(badge);
+                tr.appendChild(statusTd);
+
+                cell(tr, t.createdBy);
+                cell(tr, t.createdAt);
+                cell(tr, t.processedAt);
+
+                var resultTd = cell(tr, '');
+                if (t.productId) {
+                    resultTd.textContent = 'Producto #' + t.productId;
+                } else if (t.errorMessage) {
+                    resultTd.textContent = t.errorMessage;
+                    resultTd.className = 'text-danger small';
+                }
+                body.appendChild(tr);
+            });
+        }
+
+        function refresh() {
+            fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function (r) {
+                    if (!r.ok) { throw new Error('http ' + r.status); }
+                    return r.json();
+                })
+                .then(function (data) {
+                    if (!data.ok) { throw new Error('server'); }
+                    render(data.tasks);
+                    pollError.classList.add('d-none');
+                })
+                .catch(function () {
+                    pollError.classList.remove('d-none');
+                });
+        }
+
+        setInterval(refresh, 5000);
+    })();
+</script>

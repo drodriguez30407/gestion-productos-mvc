@@ -160,12 +160,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="App_Start\BgTaskStarter.cs" />
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\IdentityConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\BackgroundTasksController.cs" />
     <Compile Include="Controllers\CategoriesController.cs" />
     <Compile Include="Controllers\ComponentsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
@@ -256,6 +258,7 @@
     <Content Include="Views\Manage\VerifyPhoneNumber.cshtml" />
     <Content Include="Views\Shared\Lockout.cshtml" />
     <Content Include="Views\Shared\_LoginPartial.cshtml" />
+    <Content Include="Views\BackgroundTasks\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -307,6 +310,10 @@
     <ProjectReference Include="..\ProductDB.DTOs\ProductDB.DTOs.csproj">
       <Project>{eee1e425-c71c-4817-bb69-220e9ee729b5}</Project>
       <Name>ProductDB.DTOs</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ProductDB.Models\ProductDB.Models.csproj">
+      <Project>{215b4b05-a91c-4652-94ce-fb46c22a0a34}</Project>
+      <Name>ProductDB.Models</Name>
     </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
