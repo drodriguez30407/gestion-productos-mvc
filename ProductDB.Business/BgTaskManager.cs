@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TaskEntity = ProductDB.DataAcces.Tasks;
+using ProductDB.DTOs;
 
 namespace ProductDB.Business
 {
@@ -25,64 +26,75 @@ namespace ProductDB.Business
 
         public IEnumerable<BackgroundTaskDto> GetAllTasks()
         {
-            return _repository.GetAll()
-                .OrderByDescending(t => t.Id)
-                .Select(ToDto)
+            var usersById = _usersRepository.GetAll()
+                .ToDictionary(user => user.UserID, user => user.Username);
+
+            return _repository.GetProductTasks()
+                .Select(task => new BackgroundTaskDto
+                {
+                    Id = task.Id,
+                    Name = task.Name,
+                    ProductName = task.Name,
+                    Status = task.Status,
+                    CreatedAt = task.CreatedAt,
+                    CreatedByName = usersById.TryGetValue(task.RequestedByUserId, out var username)
+                        ? username
+                        : null
+                })
                 .ToList();
         }
 
-       
         public int CreateTask(BackgroundTaskCreateDto dto, string createdByName)
         {
             if (dto == null)
-            {
-                throw new ArgumentNullException("dto");
-            }
+                throw new ArgumentNullException(nameof(dto));
 
-            var now = DateTime.Now;
-            var entity = new TaskEntity
-            {
-                Name = dto.Name,
-                Description = dto.Description,
-                Status = BackgroundTaskStatus.New,
-                CreatedAt = now,
-                LastModified = now,
-                ModifiedBy = createdByName,
-                CreatedByName = createdByName,
-                CreatedByUserId = ResolveUserId(createdByName),
+            if (!dto.UnitPrice.HasValue || !dto.UnitsInStock.HasValue)
+                throw new ArgumentException("Indicá el precio y las unidades en stock.");
 
+            var request = new ProductDB.DTOs.ProductCreationRequestDto
+            {
                 ProductName = dto.ProductName,
-                ProductDescription = dto.ProductDescription,
+                Description = dto.ProductDescription,
                 Rating = dto.Rating,
-                UnitPrice = dto.UnitPrice,
-                UnitsInStock = dto.UnitsInStock,
-                CategoryName = dto.CategoryName,
-                CategoryDescription = dto.CategoryDescription,
-                SupplierName = dto.SupplierName,
-                SupplierContactName = dto.SupplierContactName,
-                SupplierContactTitle = dto.SupplierContactTitle,
-                SupplierPhone = dto.SupplierPhone,
-                SupplierAddress = dto.SupplierAddress,
-                SupplierCity = dto.SupplierCity,
-                SupplierCountry = dto.SupplierCountry
+                UnitPrice = dto.UnitPrice.Value,
+                UnitsInStock = dto.UnitsInStock.Value,
+                NewCategory = new NewCategoryDto
+                {
+                    CategoryName = dto.CategoryName,
+                    Description = dto.CategoryDescription
+                },
+                NewSupplier = new NewSupplierDto
+                {
+                    SupplierName = dto.SupplierName,
+                    ContactName = dto.SupplierContactName,
+                    ContactTitle = dto.SupplierContactTitle,
+                    Phone = dto.SupplierPhone,
+                    Address = dto.SupplierAddress,
+                    City = dto.SupplierCity,
+                    Country = dto.SupplierCountry
+                }
             };
 
-            _repository.Add(entity);
-            return entity.Id;
+            return _repository.CreateProductTask(request, ResolveUserId(createdByName));
         }
 
         private int ResolveUserId(string name)
         {
-            if (!string.IsNullOrEmpty(name))
-            {
-                var user = _usersRepository.GetAll()
-                    .FirstOrDefault(u => u.Email == name || u.Username == name);
-                if (user != null)
-                {
-                    return user.UserID;
-                }
-            }
-            return DefaultNotificationUserId;
+            if (string.IsNullOrWhiteSpace(name))
+                throw new InvalidOperationException("No se pudo identificar al solicitante.");
+
+            var matches = _usersRepository.GetAll()
+                .Where(user => user.Email == name || user.Username == name)
+                .Select(user => user.UserID)
+                .Take(2)
+                .ToList();
+
+            if (matches.Count != 1)
+                throw new InvalidOperationException(
+                    "La cuenta debe estar asociada a un único usuario de ProductDB.");
+
+            return matches[0];
         }
 
         private static BackgroundTaskDto ToDto(TaskEntity t)
