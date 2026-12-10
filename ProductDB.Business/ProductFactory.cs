@@ -19,7 +19,7 @@ namespace ProductDB.Business
         public ProductCreationResultDto CreateProduct(
             ProductCreationRequestDto request,
             string executedBy,
-            Action<ProductDBEntities> beforeCommit)
+            Action<ProductDBEntities, int> beforeCommit)
         {
             Validate(request);
             string actor = string.IsNullOrWhiteSpace(executedBy) ? DefaultActor : executedBy.Trim();
@@ -70,7 +70,7 @@ namespace ProductDB.Business
                     product.InventoryID = inventory.InventoryID;
                     ctx.SaveChanges();
 
-                    beforeCommit?.Invoke(ctx);
+                    beforeCommit?.Invoke(ctx, product.ProductID);
                     tx.Commit();
 
                     return new ProductCreationResultDto

@@ -37,6 +37,10 @@ namespace ProductDB.Business
                     ProductName = task.Name,
                     Status = task.Status,
                     CreatedAt = task.CreatedAt,
+                    ProcessedAt = task.Status == "completed" || task.Status == "error"
+                    ?task.LastModified
+                    : null,
+                    ResultProductId = task.ResultProductId,
                     CreatedByName = usersById.TryGetValue(task.RequestedByUserId, out var username)
                         ? username
                         : null

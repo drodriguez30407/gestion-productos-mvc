@@ -12,6 +12,6 @@ namespace ProductDB.Business
         ProductCreationResultDto CreateProduct(
         ProductCreationRequestDto request,
         string executedBy,
-        Action<ProductDBEntities> beforeCommit);
+        Action<ProductDBEntities, int> beforeCommit);
     }
 }

@@ -89,7 +89,7 @@ namespace ProductDB.Repositories
         public IReadOnlyList<ProductTaskDto> GetProductTasks()
         {
             const string sql = @"
-                SELECT Id, Name, Status, CreatedAt, PayloadJson, RequestedByUserId
+                SELECT Id, Name, Status, CreatedAt, LastModified, PayloadJson, RequestedByUserId, ResultProductId
                 FROM dbo.Tasks
                 WHERE TaskType = N'product_creation'
                 ORDER BY CreatedAt DESC, Id DESC;";
@@ -100,50 +100,58 @@ namespace ProductDB.Repositories
         public ProductTaskDto TryClaimNextProductTask()
         {
             const string sql = @"
-                ;WITH NextTask AS
-                (
-                    SELECT TOP (1)
-                        Id, Name, Status, CreatedAt, PayloadJson,
-                        RequestedByUserId, LastModified
-                    FROM dbo.Tasks WITH (UPDLOCK)
-                    WHERE TaskType = N'product_creation'
-                      AND Status = N'new'
-                    ORDER BY CreatedAt, Id
-                )
-                UPDATE NextTask
-                SET Status = N'in progress',
-                    LastModified = GETUTCDATE()
-                OUTPUT
-                    inserted.Id,
-                    inserted.Name,
-                    inserted.Status,
-                    inserted.CreatedAt,
-                    inserted.PayloadJson,
-                    inserted.RequestedByUserId;";
+        ;WITH NextTask AS
+        (
+            SELECT TOP (1)
+                Id, Name, Status, CreatedAt, PayloadJson,
+                RequestedByUserId, LastModified, ResultProductId
+            FROM dbo.Tasks WITH (UPDLOCK)
+            WHERE TaskType = N'product_creation'
+              AND Status = N'new'
+            ORDER BY CreatedAt, Id
+        )
+        UPDATE NextTask
+        SET Status = N'in progress',
+            LastModified = GETUTCDATE()
+        OUTPUT
+            inserted.Id,
+            inserted.Name,
+            inserted.Status,
+            inserted.CreatedAt,
+            inserted.PayloadJson,
+            inserted.RequestedByUserId,
+            inserted.LastModified,
+            inserted.ResultProductId;";
 
             return _context.Database
                 .SqlQuery<ProductTaskDto>(sql)
                 .SingleOrDefault();
         }
 
-        public bool CompleteProductTask(int taskId)
+        public bool CompleteProductTask(int taskId, int? productId = null)
         {
             const string sql = @"
-                UPDATE dbo.Tasks
-                SET Status = N'completed',
-                    LastModified = GETUTCDATE()
-                WHERE Id = @TaskId
-                  AND TaskType = N'product_creation'
-                  AND Status = N'in progress';
+        UPDATE dbo.Tasks
+        SET Status = N'completed',
+            LastModified = GETUTCDATE(),
+            ResultProductId = @ProductId
+        WHERE Id = @TaskId
+          AND TaskType = N'product_creation'
+          AND Status = N'in progress';
 
-                SELECT @@ROWCOUNT;";
+        SELECT @@ROWCOUNT;";
 
             var id = new SqlParameter("@TaskId", SqlDbType.Int)
             {
                 Value = taskId
             };
 
-            return _context.Database.SqlQuery<int>(sql, id).Single() == 1;
+            var resultId = new SqlParameter("@ProductId", SqlDbType.Int)
+            {
+                Value = (object)productId ?? DBNull.Value
+            };
+
+            return _context.Database.SqlQuery<int>(sql, id, resultId).Single() == 1;
         }
 
         public bool FailProductTask(int taskId, string errorMessage)

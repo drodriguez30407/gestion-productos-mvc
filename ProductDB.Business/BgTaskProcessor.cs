@@ -205,8 +205,8 @@ OUTPUT inserted.Id;";
 
 
         private void ExecuteTask(
-          TaskRepository repository,
-          ProductDB.DTOs.ProductTaskDto task)
+    TaskRepository repository,
+    ProductDB.DTOs.ProductTaskDto task)
         {
             try
             {
@@ -214,18 +214,22 @@ OUTPUT inserted.Id;";
                 var factoryRequest = ToFactoryRequest(savedRequest);
 
                 _factoryProvider().CreateProduct(
-                    factoryRequest, "BackgroundTask #" + task.Id);
+                    factoryRequest,
+                    "BackgroundTask #" + task.Id,
+                    (ctx, productId) =>
+                    {
+                        var transactionRepository = new TaskRepository(ctx);
+
+                        if (!transactionRepository.CompleteProductTask(task.Id, productId))
+                        {
+                            throw new InvalidOperationException(
+                                "No se pudo completar la tarea #" + task.Id);
+                        }
+                    });
             }
             catch (Exception ex)
             {
                 repository.FailProductTask(task.Id, GetDeepestMessage(ex));
-                return;
-            }
-
-            if (!repository.CompleteProductTask(task.Id))
-            {
-                throw new InvalidOperationException(
-                    "No se pudo marcar como completada la tarea #" + task.Id);
             }
         }
 
