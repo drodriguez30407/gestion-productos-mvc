@@ -86,11 +86,13 @@ namespace ProductDB.Business
 
                 const string acquireLock = @"
             DECLARE @Result int;
+
             EXEC @Result = sys.sp_getapplock
                 @Resource = N'ProductDB.ProductCreationQueue',
                 @LockMode = N'Exclusive',
                 @LockOwner = N'Session',
                 @LockTimeout = 0;
+
             SELECT @Result;";
 
                 var lockResult = context.Database.SqlQuery<int>(acquireLock).Single();
@@ -99,11 +101,20 @@ namespace ProductDB.Business
                     return;
 
                 if (lockResult < 0)
+                {
                     throw new InvalidOperationException(
                         "No se pudo obtener el bloqueo de la cola: " + lockResult);
+                }
 
                 try
                 {
+                    context.Database.ExecuteSqlCommand(@"
+                UPDATE dbo.Tasks
+                SET Status = N'new',
+                    LastModified = GETUTCDATE()
+                WHERE TaskType = N'product_creation'
+                  AND Status = N'in progress';");
+
                     var repository = new TaskRepository(context);
 
                     while (!_stopped)
@@ -194,8 +205,8 @@ OUTPUT inserted.Id;";
 
 
         private void ExecuteTask(
-        TaskRepository repository,
-        ProductDB.DTOs.ProductTaskDto task)
+          TaskRepository repository,
+          ProductDB.DTOs.ProductTaskDto task)
         {
             try
             {
@@ -203,22 +214,18 @@ OUTPUT inserted.Id;";
                 var factoryRequest = ToFactoryRequest(savedRequest);
 
                 _factoryProvider().CreateProduct(
-                    factoryRequest,
-                    "BackgroundTask #" + task.Id,
-                    ctx =>
-                    {
-                        var transactionRepository = new TaskRepository(ctx);
-
-                        if (!transactionRepository.CompleteProductTask(task.Id))
-                        {
-                            throw new InvalidOperationException(
-                                "No se pudo completar la tarea #" + task.Id);
-                        }
-                    });
+                    factoryRequest, "BackgroundTask #" + task.Id);
             }
             catch (Exception ex)
             {
                 repository.FailProductTask(task.Id, GetDeepestMessage(ex));
+                return;
+            }
+
+            if (!repository.CompleteProductTask(task.Id))
+            {
+                throw new InvalidOperationException(
+                    "No se pudo marcar como completada la tarea #" + task.Id);
             }
         }
 
